@@ -36,6 +36,8 @@ The most important result is R16: a custom workflow can write code and open a pu
 
 ## Other facts
 
+- The test tickets are in the Linear team DGT now. Before December 22, 2026 at 20:30 UTC they were in the team NLS. The old issue numbers in the run logs still open the correct issues.
+
 - A gate with named approvers refuses the other persons with a clear message.
 - `create-or-update-issue` updates the same issue if the fingerprint is the same.
 - A repeat over an empty list does not fail the run.

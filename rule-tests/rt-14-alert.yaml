@@ -27,7 +27,7 @@ steps:
     title: Report in Linear
     action: create-or-update-issue
     inputs:
-      destination: {tracker: linear, team: NLS, site: 8e8708d5-0d60-4e05-9731-586d98226168}
+      destination: {tracker: linear, team: DGT, site: 8e8708d5-0d60-4e05-9731-586d98226168}
       items:
         - fingerprint: rt-14
           title: "R14 result"

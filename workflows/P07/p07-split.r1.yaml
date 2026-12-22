@@ -54,7 +54,7 @@ steps:
     title: Create the cards in Linear
     action: create-or-update-issue
     inputs:
-      destination: {tracker: linear, team: NLS, site: 8e8708d5-0d60-4e05-9731-586d98226168}
+      destination: {tracker: linear, team: DGT, site: 8e8708d5-0d60-4e05-9731-586d98226168}
       items: "{{ steps.split.outputs.result.items }}"
   - id: build
     title: Build each card

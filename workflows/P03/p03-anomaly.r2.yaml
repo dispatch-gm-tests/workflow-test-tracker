@@ -1,0 +1,77 @@
+api_version: workflow/v2
+title: "P03 Check an anomaly"
+connections: [repository]
+triggered_by: repository
+inputs:
+  type: object
+  required: [anomaly]
+  properties:
+    anomaly: {type: string, description: "The name of a file in anomalies/, such as a1"}
+steps:
+  - id: check
+    title: Is the anomaly real
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        Read the file anomalies/<anomaly>.json, where the name is in the context, and
+        each page in knowledge/. Decide if the anomaly is a real problem. Name the
+        knowledge page that supports the decision. Write the reason in Markdown and
+        start it with the anomaly ID, the decision and the page.
+      context:
+        anomaly: "{{ workflow.inputs.anomaly }}"
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      output_schema:
+        type: object
+        properties:
+          real: {type: boolean}
+          reason: {type: string}
+        required: [real, reason]
+        additionalProperties: false
+  - id: cause
+    title: Find the cause
+    if:
+      equals: {left: steps.check.outputs.result.real, right: true}
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        A first agent decided that the anomaly in the context is real. Read its file in
+        anomalies/ and knowledge/. Write a Markdown report with the headings Decision,
+        Probable cause and Next step. Keep the reason of the first agent under Decision.
+      context:
+        anomaly: "{{ workflow.inputs.anomaly }}"
+        reason: "{{ steps.check.outputs.result.reason }}"
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      output_schema:
+        type: object
+        properties:
+          report: {type: string}
+        required: [report]
+        additionalProperties: false
+  - id: record_real
+    title: Record a real anomaly
+    if:
+      equals: {left: steps.check.outputs.result.real, right: true}
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: linear, team: DGT, site: 8e8708d5-0d60-4e05-9731-586d98226168}
+      items:
+        - fingerprint: "{{ workflow.inputs.anomaly }}"
+          title: "P03 anomaly: real"
+          body: "{{ steps.cause.outputs.result.report }}"
+  - id: record_false
+    title: Record a false anomaly
+    if:
+      equals: {left: steps.check.outputs.result.real, right: false}
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: linear, team: DGT, site: 8e8708d5-0d60-4e05-9731-586d98226168}
+      items:
+        - fingerprint: "{{ workflow.inputs.anomaly }}"
+          title: "P03 anomaly: not real"
+          body: "{{ steps.check.outputs.result.reason }}"
