@@ -8,7 +8,7 @@ Last update: December 22, 2026. See `FINDINGS.md` for the results.
 
 | # | Workflow | Spec | Wave | Expected | Result | Last run | Gaps |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Modernize an application, page by page | [P01](prospects/P01.md) | 2 | With the publish flag | Not run | | |
+| 1 | Modernize an application, page by page | [P01](prospects/P01.md) | 2 | With the publish flag | Pass with a workaround | [log](runs/01.md) | 3 |
 | 2 | Recover specs from an old Java application, then evolve a feature | [P02](prospects/P02.md) | 2 | With the publish flag | Pass with a workaround | [log](runs/02.md) | 18 |
 | 3 | Ticket to pull request, in separate stages | [P03](prospects/P03.md) | 2 | With the publish flag | Pass with a workaround | [log](runs/03.md) | 15 |
 | 4 | Application maintenance | [P04](prospects/P04.md) | 2 | With the publish flag | Pass in part | [log](runs/04.md) |  |

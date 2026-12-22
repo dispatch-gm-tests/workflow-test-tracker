@@ -12,6 +12,7 @@ The most important result is R16: a custom workflow can write code and open a pu
 
 | # | Workflow | Result |
 | --- | --- | --- |
+| 1 | Modernize an application, page by page | Pass with a workaround: one agent step builds all tickets and does the reviews |
 | 2 | Recover specs from an old Java application, then evolve a feature | Pass with a workaround: all rules are in the specs, but only CI can run the Java tests |
 | 3 | Ticket to pull request, in separate stages | Pass with a workaround: the stages read the earlier text from Linear |
 | 4 | Application maintenance | Pass in part: the bug and the feature have a pull request, but one account gave the three approvals |
@@ -48,7 +49,7 @@ The most important result is R16: a custom workflow can write code and open a pu
 | An expired gate has the end reason `cancel_user`, and the issue gets no comment | bug | R04, R05 | None found. | [14](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/14) |
 | The pull request URL in a comment has a backslash, so the link is dead | bug | Workflow 3 | None tested. | [15](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/15) |
 | The answers to a gate with approvers give wrong and unclear messages | bug | Workflow 6 | Connect the GitHub account first at `/account?provider=github`. | [16](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/16) |
-| A merge trigger is accepted but starts no run | bug or missing flag | Workflow 8 | Ask an operator for `workflows.custom_merge_trigger`, or start by hand. | [17](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/17) |
+| A merge trigger is accepted but starts no run | cause not known | Workflow 8 | None found. The flag `workflows.custom_merge_trigger` is on, and there is still no result. Revision 2 of the workflow makes the cause visible. | [17](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/17) |
 | The sandbox has no JDK, and the agent cannot install one | missing feature | Workflow 2 | Let CI run the tests. | [18](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/18) |
 
 ## Other facts
