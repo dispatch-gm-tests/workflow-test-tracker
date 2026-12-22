@@ -1,0 +1,19 @@
+api_version: workflow/v2
+title: "R08 Wait for a fixed time"
+connections: [repository]
+triggered_by: repository
+steps:
+  - id: before
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - {fingerprint: rt-08-before, title: "R08 before the wait", body: "Compare the time of this issue with the next one."}
+  - id: pause
+    wait: {for: 10m}
+  - id: after
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - {fingerprint: rt-08-after, title: "R08 after the wait", body: "This issue appears 10 minutes later."}

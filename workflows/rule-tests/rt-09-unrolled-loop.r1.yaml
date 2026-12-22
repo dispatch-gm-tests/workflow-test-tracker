@@ -1,0 +1,142 @@
+# Workaround for the missing loop: three passes, written out one by one.
+# The conditions use matches, because equals fails on a step that did not run.
+api_version: workflow/v2
+title: "R09 Loop written out as three passes"
+connections: [repository]
+triggered_by: repository
+steps:
+  - id: text_1
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Write exactly one sentence about rivers. Do not use the word VERIFIED."
+      output_schema:
+        type: object
+        properties:
+          text: {type: string}
+        required: [text]
+        additionalProperties: false
+  - id: review_1
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        The text must have two sentences and must end with the word VERIFIED.
+        Return pass only if both rules hold. If not, name the first problem.
+      context:
+        text: "{{ steps.text_1.outputs.result.text }}"
+      output_schema:
+        type: object
+        properties:
+          verdict: {type: string, enum: [pass, fail]}
+          reason: {type: string}
+        required: [verdict, reason]
+        additionalProperties: false
+  - id: passed_1
+    if:
+      matches: {value: steps.review_1.outputs.result.verdict, pattern: "^pass$"}
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - fingerprint: rt-09
+          title: "R09 result: passed in pass 1"
+          body: "{{ steps.text_1.outputs.result.text }}"
+  - id: text_2
+    if:
+      matches: {value: steps.review_1.outputs.result.verdict, pattern: "^fail$"}
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Apply the reason in the context to the text. Change only one problem."
+      context:
+        text: "{{ steps.text_1.outputs.result.text }}"
+        reason: "{{ steps.review_1.outputs.result.reason }}"
+      output_schema:
+        type: object
+        properties:
+          text: {type: string}
+        required: [text]
+        additionalProperties: false
+  - id: review_2
+    if:
+      matches: {value: steps.review_1.outputs.result.verdict, pattern: "^fail$"}
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        The text must have two sentences and must end with the word VERIFIED.
+        Return pass only if both rules hold. If not, name the first problem.
+      context:
+        text: "{{ steps.text_2.outputs.result.text }}"
+      output_schema:
+        type: object
+        properties:
+          verdict: {type: string, enum: [pass, fail]}
+          reason: {type: string}
+        required: [verdict, reason]
+        additionalProperties: false
+  - id: passed_2
+    if:
+      matches: {value: steps.review_2.outputs.result.verdict, pattern: "^pass$"}
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - fingerprint: rt-09
+          title: "R09 result: passed in pass 2"
+          body: "{{ steps.text_2.outputs.result.text }}"
+  - id: text_3
+    if:
+      matches: {value: steps.review_2.outputs.result.verdict, pattern: "^fail$"}
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Apply the reason in the context to the text. Change only one problem."
+      context:
+        text: "{{ steps.text_2.outputs.result.text }}"
+        reason: "{{ steps.review_2.outputs.result.reason }}"
+      output_schema:
+        type: object
+        properties:
+          text: {type: string}
+        required: [text]
+        additionalProperties: false
+  - id: review_3
+    if:
+      matches: {value: steps.review_2.outputs.result.verdict, pattern: "^fail$"}
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        The text must have two sentences and must end with the word VERIFIED.
+        Return pass only if both rules hold. If not, name the first problem.
+      context:
+        text: "{{ steps.text_3.outputs.result.text }}"
+      output_schema:
+        type: object
+        properties:
+          verdict: {type: string, enum: [pass, fail]}
+          reason: {type: string}
+        required: [verdict, reason]
+        additionalProperties: false
+  - id: passed_3
+    if:
+      matches: {value: steps.review_3.outputs.result.verdict, pattern: "^pass$"}
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - fingerprint: rt-09
+          title: "R09 result: passed in pass 3"
+          body: "{{ steps.text_3.outputs.result.text }}"
+  - id: gave_up
+    if:
+      matches: {value: steps.review_3.outputs.result.verdict, pattern: "^fail$"}
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - fingerprint: rt-09
+          title: "R09 result: failed after 3 passes"
+          body: "{{ steps.review_3.outputs.result.reason }}"

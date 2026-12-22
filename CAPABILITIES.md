@@ -39,9 +39,9 @@ State of `main` at `18bc01c` on December 22, 2026. Compare it with `workflow_cat
 | Wait until a condition is true | None | Not planned for YAML |
 | Send an event | `send_event:` | Not built. DISP-4327. |
 
-## Merged, but off for the test organization
+## New on staging
 
-!5698 (DISP-5038) merged on December 22, 2026 at 17:30 UTC. It adds `tools: [push]` on `prompt`, and `change.publish`. Both need the flag `workflows.custom_publish_change`. While the flag is off, `check_workflow` answers: "push isn't turned on for this organization. Remove it from tools."
+!5698 (DISP-5038) merged on December 22, 2026 at 17:30 UTC. It adds `tools: [push]` on `prompt`, and `change.publish`. Both need the flag `workflows.custom_publish_change`, which is on for the test organization. While the flag was off, `check_workflow` answered: "push isn't turned on for this organization. Remove it from tools."
 
 ## In progress
 
@@ -60,7 +60,7 @@ State of `main` at `18bc01c` on December 22, 2026. Compare it with `workflow_cat
 4. A gate needs a trigger with `on_event: decide`.
 5. People answer a gate on GitHub with `plan approve`, `plan reject` or `plan revise`, then the reason.
 6. If two runs wait at a gate on the same issue, the answer must name the run. Use one issue for each test.
-7. A child must be active before you save the parent.
+7. A child must be active before you save the parent. `check_workflow` accepts the parent, but `create_workflow` refuses it: "rt-07-call-child has no active version. Activate it before another workflow calls it."
 8. A `for_each` over a call without `entity:` needs `parallel: 1`.
 9. A run from a schedule, Linear or a webhook must name a repository in each call.
 10. A pull request that a workflow opened, or a failed check on it, does not start a workflow that publishes changes.

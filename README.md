@@ -2,7 +2,7 @@
 
 This repository tracks the tests of customer workflows on Dispatch staging. The names P01 to P18 are code names. The sample data is invented.
 
-Last update: December 22, 2026. No workflow ran yet.
+Last update: December 22, 2026. Rule test R01 passed. No customer workflow ran yet.
 
 ## Status
 

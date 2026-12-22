@@ -1,0 +1,33 @@
+# Bind repository to {"source": "github", "repository_id": "<repository_ref>"}.
+# Deactivate this workflow after the first scheduled run.
+api_version: workflow/v2
+title: "R13 Start on a schedule, on one repository"
+connections: [repository]
+triggers:
+  - id: hourly
+    source: schedule
+    every: hourly
+steps:
+  - id: read
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Write one line with the title of README.md and the time in the context."
+      context:
+        started: "{{ run.started_at }}"
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      output_schema:
+        type: object
+        properties: {text: {type: string}}
+        required: [text]
+        additionalProperties: false
+  - id: report
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - fingerprint: rt-13
+          title: "R13 result"
+          body: "{{ steps.read.outputs.result.text }}"

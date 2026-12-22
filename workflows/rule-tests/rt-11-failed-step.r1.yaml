@@ -1,0 +1,27 @@
+# Expected: the run stops at the first step, and the second step does not run.
+api_version: workflow/v2
+title: "R11 Continue after a failed step"
+connections: [repository]
+triggered_by: repository
+steps:
+  - id: fails
+    title: Read a commit that does not exist
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Return the text ok."
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      commit: "0000000000000000000000000000000000000001"
+      output_schema:
+        type: object
+        properties: {text: {type: string}}
+        required: [text]
+        additionalProperties: false
+  - id: cleanup
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - {fingerprint: rt-11, title: "R11 result: the run continued", body: "The step after the failed step ran."}

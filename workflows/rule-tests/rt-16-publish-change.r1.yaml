@@ -1,0 +1,27 @@
+api_version: workflow/v2
+title: "R16 Write code and open a pull request"
+connections: [repository]
+triggered_by: repository
+steps:
+  - id: fix
+    action: prompt
+    sandbox: {timeout: 10m}
+    inputs:
+      instructions: "Fix the failing test in the folder broken-app. Do not change the tests."
+      tools: [push]
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      output_schema:
+        type: object
+        properties:
+          title: {type: string}
+          body: {type: string}
+        required: [title, body]
+        additionalProperties: false
+  - id: publish
+    action: change.publish
+    inputs:
+      change: "{{ steps.fix.outputs.change }}"
+      title: "{{ steps.fix.outputs.result.title }}"
+      body: "{{ steps.fix.outputs.result.body }}"

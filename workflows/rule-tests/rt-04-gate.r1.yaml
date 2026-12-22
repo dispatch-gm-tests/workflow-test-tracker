@@ -1,0 +1,53 @@
+api_version: workflow/v2
+title: "R04 Approve, reject, revise, expire"
+connections: [tracker]
+triggered_by: tracker
+triggers:
+  - id: opened
+    source: github
+    events: [issues]
+    if:
+      and:
+        - equals: {left: trigger.payload.action, right: opened}
+        - contains: {in: trigger.payload.issue.title, value: "[R04]"}
+  - id: answer
+    source: github
+    events: [issue_comment]
+    on_event: decide
+steps:
+  - id: draft
+    title: Draft a plan
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        Write a plan of three lines for the request in the context. If the
+        context has feedback, apply it and start the plan with the word REVISED.
+      context:
+        request: "{{ trigger.payload.issue.title }}"
+        feedback: "{{ run.revision_feedback }}"
+        previous: "{{ run.superseded.draft }}"
+      output_schema:
+        type: object
+        properties:
+          plan: {type: string}
+        required: [plan]
+        additionalProperties: false
+  - id: post
+    title: Post the plan
+    action: comment
+    inputs:
+      target: run
+      body: "{{ steps.draft.outputs.result.plan }}"
+  - id: approval
+    title: Approve the plan
+    gate:
+      decisions: [approve, reject, revise]
+      restart: draft
+      expiry: 1h
+  - id: done
+    title: Confirm
+    action: comment
+    inputs:
+      target: run
+      body: "The plan is approved. This step ran after the approval."

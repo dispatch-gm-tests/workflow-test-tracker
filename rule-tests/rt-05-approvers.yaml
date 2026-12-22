@@ -1,4 +1,4 @@
-# Needs the flag workflows.gate_approvers. Replace role:owner with entries from find_approvers.
+# Needs the flag workflows.gate_approvers. The approver is not the tester: Dispatch must refuse the tester.
 api_version: workflow/v2
 title: "R05 Approval by a named person"
 connections: [tracker]
@@ -46,7 +46,7 @@ steps:
       decisions: [approve, reject, revise]
       restart: draft
       expiry: 1h
-      approvers: ["role:owner"]
+      approvers: ["user:github:583231"]
   - id: done
     title: Confirm
     action: comment

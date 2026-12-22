@@ -1,0 +1,47 @@
+api_version: workflow/v2
+title: "R02 Branch on a result"
+connections: [repository]
+triggered_by: repository
+inputs:
+  type: object
+  required: [ticket]
+  properties:
+    ticket: {type: string, description: "The text of a ticket"}
+steps:
+  - id: classify
+    title: Bug or feature
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Decide if the ticket in the context is a bug or a feature."
+      context:
+        ticket: "{{ workflow.inputs.ticket }}"
+      output_schema:
+        type: object
+        properties:
+          kind: {type: string, enum: [bug, feature]}
+          reason: {type: string}
+        required: [kind, reason]
+        additionalProperties: false
+  - id: bug_path
+    title: Bug path
+    if:
+      equals: {left: steps.classify.outputs.result.kind, right: bug}
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - fingerprint: rt-02-bug
+          title: "R02 result: bug path"
+          body: "{{ steps.classify.outputs.result.reason }}"
+  - id: feature_path
+    title: Feature path
+    if:
+      equals: {left: steps.classify.outputs.result.kind, right: feature}
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - fingerprint: rt-02-feature
+          title: "R02 result: feature path"
+          body: "{{ steps.classify.outputs.result.reason }}"
