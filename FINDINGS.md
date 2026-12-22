@@ -14,12 +14,12 @@ The most important result is R16: a custom workflow can write code and open a pu
 | --- | --- | --- |
 | 3 | Ticket to pull request, in separate stages | Pass with a workaround: the stages read the earlier text from Linear |
 | 6 | One context from architecture to QA | Pass: only an API change needs the architect, and a rejection stops the run |
-| 7 | From discovery to one pull request for each card | Not passed yet: the repeat run opens new pull requests for the same cards |
+| 7 | From discovery to one pull request for each card | Pass: 5 cards, one pull request for each new card, and no duplicate in revision 2 |
 | 16 | Daily advisories to tickets | Pass: 4 tickets, no duplicate after three runs |
 | 17 | CVE scan to an approved fix | Pass: the scan made a pull request, and a second workflow reviewed it |
 | 19 | Accessibility on every front-end change | Pass: 4 of 4 problems, no false problem |
 | 20 | Check anomalies | Pass: 6 of 6 decisions are correct |
-| 22 | Find problems before they grow | Not passed yet: the backlog monitor passes, but the error monitor finds 1 of 3 errors |
+| 22 | Find problems before they grow | Pass with a workaround: strict fingerprint rule and minimum text lengths. Three runs made 3 tickets in total. |
 | 23 | Diagnose each alert before the page | Pass: correct cause and runbook, and hidden instructions are ignored |
 
 ## Gaps
@@ -37,8 +37,8 @@ The most important result is R16: a custom workflow can write code and open a pu
 | The limit on manual starts is not in the tool description | unclear documentation | All rule tests | Start two runs, then wait 75 seconds. | [9](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/9) |
 | A workflow cannot push a correction to its open pull request | missing feature | Catalog, not tested in a run | A person corrects it, or starts again | [10](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/10) |
 | A Linear run cannot read a repository with `issue-destination`, and the error gives no cause | bug or missing configuration | R12c | Start from a GitHub issue. | [11](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/11) |
-| An agent writes the fingerprint, so a small change makes a duplicate ticket | missing feature | Workflow 22 | Give a strict rule and an example in the instructions. Revision 2 tests this. | [12](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/12) |
-| A run is `completed` when the agent returns only placeholder text | bug, seen three times | Workflow 22 | Set `minLength` for each text field in the output schema. It worked in one run of the backlog monitor. | [13](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/13) |
+| An agent writes the fingerprint, so a small change makes a duplicate ticket | missing feature | Workflow 22 | Give a strict rule and an example in the instructions. It worked in three of three runs. | [12](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/12) |
+| A run is `completed` when the agent returns only placeholder text | bug, seen three times | Workflow 22 | Set `minLength` for each text field in the output schema. It worked in one run of the backlog monitor and three runs of the error monitor. | [13](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/13) |
 | An expired gate has the end reason `cancel_user`, and the issue gets no comment | bug | R04, R05 | None found. | [14](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/14) |
 | The pull request URL in a comment has a backslash, so the link is dead | bug | Workflow 3 | None tested. | [15](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/15) |
 | The answers to a gate with approvers give wrong and unclear messages | bug | Workflow 6 | Connect the GitHub account first at `/account?provider=github`. | [16](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/16) |

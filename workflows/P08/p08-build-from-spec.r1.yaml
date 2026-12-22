@@ -1,0 +1,39 @@
+api_version: workflow/v2
+title: "P08 Build a spec with the rules of the agency"
+connections: [repository]
+triggered_by: repository
+inputs:
+  type: object
+  required: [spec]
+  properties:
+    spec: {type: string, description: "The folder of the spec, such as specs/001-search"}
+steps:
+  - id: code
+    title: Build the spec
+    action: prompt
+    sandbox: {timeout: 10m}
+    inputs:
+      instructions: >-
+        Build the spec in the folder that the context names. Read spec.md and plan.md
+        there. First read each file in skills/ and follow all its rules. Run npm test until
+        all tests pass. Then compare your change with each rule and each requirement.
+        Return a title, and a Markdown description with one line for each requirement and
+        one line for each rule.
+      tools: [push]
+      context:
+        spec: "{{ workflow.inputs.spec }}"
+      repository: {owner: "{{ trigger.entity.repository_owner }}", repo: "{{ trigger.entity.repository_name }}"}
+      output_schema:
+        type: object
+        properties:
+          title: {type: string, minLength: 10}
+          body: {type: string, minLength: 60}
+        required: [title, body]
+        additionalProperties: false
+  - id: publish
+    title: Open the pull request
+    action: change.publish
+    inputs:
+      change: "{{ steps.code.outputs.change }}"
+      title: "{{ steps.code.outputs.result.title }}"
+      body: "{{ steps.code.outputs.result.body }}"

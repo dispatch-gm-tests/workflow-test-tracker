@@ -14,7 +14,7 @@ Last update: December 22, 2026. See `FINDINGS.md` for the results.
 | 4 | Application maintenance | [P04](prospects/P04.md) | 2 | With the publish flag | Not run | | |
 | 5 | Any team member delivers a ticket | [P05](prospects/P05.md) | 2 | With the publish flag | Not run | | |
 | 6 | One context from architecture to QA | [P06](prospects/P06.md) | 1 | In part | Pass | [log](runs/06.md) | 16 |
-| 7 | From discovery to one pull request for each card | [P07](prospects/P07.md) | 2 | With the publish flag | Not passed yet | [log](runs/07.md) |  |
+| 7 | From discovery to one pull request for each card | [P07](prospects/P07.md) | 2 | With the publish flag | Pass | [log](runs/07.md) | 8 |
 | 8 | Agency production chain | [P08](prospects/P08.md) | 2 | With the publish flag | Not run | | |
 | 9 | Fit into an existing CI and deploy | [P09](prospects/P09.md) | 3 | In part | Not run | | |
 | 10 | Prove a change on an environment with real data | [P10](prospects/P10.md) | 3 | Blocked | Not run | | |
@@ -29,7 +29,7 @@ Last update: December 22, 2026. See `FINDINGS.md` for the results.
 | 19 | Accessibility on every front-end change | [P17](prospects/P17.md) | 1 | Today | Pass | | |
 | 20 | Check anomalies | [P03](prospects/P03.md) | 1 | In part | Pass | [log](runs/20.md) |  |
 | 21 | Improve how metrics are collected | [P03](prospects/P03.md) | 2 | With the publish flag | Not run | | |
-| 22 | Find problems before they grow | [P05](prospects/P05.md) | 1 | Today | In progress | | |
+| 22 | Find problems before they grow | [P05](prospects/P05.md) | 1 | Today | Pass with a workaround | [log](runs/22.md) | 12, 13 |
 | 23 | Diagnose each alert before the page | [P18](prospects/P18.md) | 1 | Today | Pass | [log](runs/23.md) |  |
 
 The expected results come from the Dispatch code on `main` at `18bc01c`. They are not test results.
