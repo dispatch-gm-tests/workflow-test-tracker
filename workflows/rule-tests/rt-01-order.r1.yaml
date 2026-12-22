@@ -1,0 +1,48 @@
+api_version: workflow/v2
+title: "R01 Steps in order, fresh context"
+connections: [repository]
+triggered_by: repository
+steps:
+  - id: first
+    title: Read the repository
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        The code word of this step is HERON. Read README.md. Return the title of
+        the README in title. Do not write the code word in your result.
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      output_schema:
+        type: object
+        properties:
+          title: {type: string}
+        required: [title]
+        additionalProperties: false
+  - id: second
+    title: Use only the first result
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        Write a short Markdown report. State the title that the context gives.
+        Then state the code word of the previous step. If you do not know the
+        code word, write UNKNOWN. Do not guess.
+      context:
+        title: "{{ steps.first.outputs.result.title }}"
+      output_schema:
+        type: object
+        properties:
+          report: {type: string}
+        required: [report]
+        additionalProperties: false
+  - id: report
+    title: Report in a GitHub issue
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - fingerprint: rt-01
+          title: "R01 result"
+          body: "{{ steps.second.outputs.result.report }}"
