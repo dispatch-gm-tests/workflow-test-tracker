@@ -47,6 +47,8 @@ The expected results come from the Dispatch code on `main` at `18bc01c`. They ar
 
 ## Content
 
+- `SUMMARY.md`: the result, the ranked gaps and what a customer can use now
+- `COSTS.md`: the cost and the time of each workflow
 - `prospects/`: the steps, the build notes and the tests for each prospect
 - `rule-tests/`: one small workflow for each rule of the engine
 - `CAPABILITIES.md`: what Dispatch can do today, and what is in progress
