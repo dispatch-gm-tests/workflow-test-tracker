@@ -2,9 +2,11 @@
 
 State on December 22, 2026, on staging. Each gap has an issue in this repository.
 
-## Result so far
+## Result
 
 Of the 16 rule tests that can run today, 14 pass. R03 and R11 fail as expected, because the rule does not exist. R17 waits for !4789.
+
+All 23 customer workflows have a result. 8 pass, 7 pass with a workaround, 4 pass in part, and 4 need a missing feature.
 
 The most important result is R16: a custom workflow can write code and open a pull request.
 
@@ -20,12 +22,19 @@ The most important result is R16: a custom workflow can write code and open a pu
 | 6 | One context from architecture to QA | Pass: only an API change needs the architect, and a rejection stops the run |
 | 7 | From discovery to one pull request for each card | Pass: 5 cards, one pull request for each new card, and no duplicate in revision 2 |
 | 8 | Agency production chain | Pass with a workaround: the instructions tell the agent to read the rules. The merge trigger works with its flag on. |
+| 9 | Fit into an existing CI and deploy | Pass in part: one pull request, and the three existing CI jobs pass. No private comment and no deployment. |
+| 10 | Prove a change on an environment with real data | Missing feature: the fix and a text proof work. There is no browser, no screenshot and no environment. |
+| 11 | One feature as stacked changes | Missing feature: the split and the plans work. Task 2 cannot start from the branch of task 1. |
+| 12 | Fix security advisories in every supported version | Missing feature: triage and versions are correct in two runs. A fix cannot go to an old version branch. |
+| 13 | The advisory pipeline that the customer runs today | Missing feature: drafts work on the default branch. The merges and the old branches must stay in GitHub Actions. |
 | 14 | Patch the whole fleet at once | Pass with a workaround: a site that breaks returns the status `blocked` and does not fail |
+| 15 | Analyze nightly upgrade tests | Pass in part: 8 of 8 logs are correct in two runs. The test machines are outside Dispatch, and the clone has no history. |
 | 16 | Daily advisories to tickets | Pass: 4 tickets, no duplicate after three runs |
 | 17 | CVE scan to an approved fix | Pass: the scan made a pull request, and a second workflow reviewed it |
 | 18 | Upgrades with human QA | Pass: one round of QA changes in the same pull request |
 | 19 | Accessibility on every front-end change | Pass: 4 of 4 problems, no false problem |
 | 20 | Check anomalies | Pass: 6 of 6 decisions are correct |
+| 21 | Improve how metrics are collected | Pass with a workaround: one pull request and one ticket, and nothing for complete code. The child returns text, not a boolean. |
 | 22 | Find problems before they grow | Pass with a workaround: strict fingerprint rule and minimum text lengths. Three runs made 3 tickets in total. |
 | 23 | Diagnose each alert before the page | Pass: correct cause and runbook, and hidden instructions are ignored |
 
@@ -52,6 +61,11 @@ The most important result is R16: a custom workflow can write code and open a pu
 | With the flag off, a merge trigger is accepted but starts no run. With the flag on, it works, but the step cannot see what the merge added. | missing flag notice, and no history in the clone | Workflow 8 | Ask an operator for `workflows.custom_merge_trigger`. Give the file name in the merge message. | [17](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/17) |
 | The sandbox has no JDK, and the agent cannot install one | missing feature | Workflow 2 | Let CI run the tests. | [18](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/18) |
 | `check_workflow` accepts a child output that is not a string | bug | Workflow 21 | Use a string with the values `true` and `false`. | [19](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/19) |
+| Text filters change code blocks, so a patch in an issue does not apply | bug | Workflow 12 | None that is safe. | [20](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/20) |
+| A change cannot start from another branch, and no branch is updated after a merge | missing feature | Workflows 11, 12, 13 | Merge the first task before the second. For one version, change the default branch for a short time. | [21](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/21) |
+| An issue that a workflow creates cannot start another workflow, and nothing gives the cause | bug | Workflow 11 | A person writes the issue again. | [22](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/22) |
+| No browser, no screenshot and no test environment | missing feature | Workflow 10 | Ask for a text proof. | [23](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/23) |
+| The limit of 50 active workflows is not in the tool descriptions | unclear documentation | Activation of wave 3 | Deactivate a workflow, or ask an operator. | [24](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/24) |
 
 ## Other facts
 
