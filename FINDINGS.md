@@ -21,11 +21,14 @@ The most important result is R16: a custom workflow can write code and open a pu
 | A rejected gate posts nothing on the issue | missing feature | R04 | None found. | [7](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/7) |
 | `check_workflow` accepts a parent whose child is not active | bug | R07 | Activate the child first. This adds one more wait for an owner or an admin. | [8](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/8) |
 | The limit on manual starts is not in the tool description | unclear documentation | All rule tests | Start two runs, then wait 75 seconds. | [9](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/9) |
+| A workflow cannot push a correction to its open pull request | missing feature | Catalog, not tested in a run | A person corrects it, or starts again | [10](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/10) |
 
 ## Other facts
 
 - A gate with named approvers refuses the other persons with a clear message.
 - `create-or-update-issue` updates the same issue if the fingerprint is the same.
 - A repeat over an empty list does not fail the run.
-- `cve-scan` and the wave 1 workflows are created, but they did not run yet.
+- The wave 1 workflows and the first wave 2 workflows (P07 child, P15, P03 stages) are created, but they did not run yet. They wait for activation.
+- `p07-split` is written and valid, but not created. Its child must be active first.
+- The P03 stages have no gate. A person reviews the plan and sends `/plan` again with a remark. Each stage saves its text in Linear, because a later stage can read Linear but not the GitHub comments.
 - `p05-monitor-dependencies` is not created, because it is the same as the P14 workflow.

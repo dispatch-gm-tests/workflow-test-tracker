@@ -1,0 +1,64 @@
+api_version: workflow/v2
+title: "P07 Discovery page to one pull request for each card"
+connections: [repository]
+triggered_by: repository
+chain: {max_runs: 10}
+inputs:
+  type: object
+  required: [page]
+  properties:
+    page: {type: string, description: "The path of the discovery page, such as discovery/export-feature.md"}
+steps:
+  - id: split
+    title: Split the page into cards
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        Read the discovery page at the path in the context. Return one card for each
+        separate change, in the order of the page. The fingerprint is card, a hyphen
+        and the number of the change on the page. The title starts with "Garden
+        planner:". The body is Markdown with the need and the acceptance criteria.
+        The text field has the title and the body together.
+      context:
+        page: "{{ workflow.inputs.page }}"
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      output_schema:
+        type: object
+        properties:
+          items:
+            type: array
+            maxItems: 20
+            items:
+              type: object
+              properties:
+                fingerprint: {type: string}
+                title: {type: string, maxLength: 120}
+                body: {type: string}
+              required: [fingerprint, title, body]
+              additionalProperties: false
+          cards:
+            type: array
+            maxItems: 20
+            items:
+              type: object
+              properties:
+                text: {type: string}
+              required: [text]
+              additionalProperties: false
+        required: [items, cards]
+        additionalProperties: false
+  - id: tickets
+    title: Create the cards in Linear
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: linear, team: NLS, site: 8e8708d5-0d60-4e05-9731-586d98226168}
+      items: "{{ steps.split.outputs.result.items }}"
+  - id: build
+    title: Build each card
+    workflow: p07-build-card
+    for_each: {items: steps.split.outputs.result.cards, as: card, parallel: 1}
+    inputs:
+      card: "{{ card.text }}"
