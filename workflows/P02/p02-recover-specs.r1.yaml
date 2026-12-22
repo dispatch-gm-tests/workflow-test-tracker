@@ -1,0 +1,104 @@
+api_version: workflow/v2
+title: "P02 Recover the specs of an old application"
+connections: [repository]
+triggered_by: repository
+triggers:
+  - id: request
+    source: github
+    events: [issues]
+    if:
+      and:
+        - equals: {left: trigger.payload.action, right: opened}
+        - equals: {left: trigger.entity.repository_name, right: p02-legacy-specs}
+        - equals: {left: trigger.payload.issue.title, right: Recover the specs}
+  - {id: answer, source: github, events: [issue_comment], on_event: decide}
+steps:
+  - id: modules
+    title: List the modules
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Return the name of each module. A module is one folder in src/."
+      repository: &repo {owner: "{{ trigger.entity.repository_owner }}", repo: "{{ trigger.entity.repository_name }}"}
+      output_schema:
+        type: object
+        properties:
+          items:
+            type: array
+            minItems: 1
+            maxItems: 10
+            items:
+              type: object
+              properties:
+                name: {type: string, minLength: 2}
+              required: [name]
+              additionalProperties: false
+        required: [items]
+        additionalProperties: false
+  - id: specs
+    title: Write the spec of each module
+    for_each: {items: steps.modules.outputs.result.items, as: context, parallel: 4}
+    action: prompt
+    sandbox: {timeout: 10m}
+    inputs:
+      instructions: >-
+        Write the functional spec of the module in the context, from its code in src/. Use
+        Markdown with one numbered requirement for each business rule, such as LOANS-1, and
+        include each limit value. Then read the code again and compare each branch with the
+        spec. Correct the spec until no branch is missing.
+      repository: *repo
+      output_schema:
+        type: object
+        properties:
+          name: {type: string, minLength: 2}
+          spec: {type: string, minLength: 100}
+        required: [name, spec]
+        additionalProperties: false
+  - id: check
+    title: Compare all specs with the code
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        Compare the specs in the context with the code. Return one Markdown text with all
+        specs in full, with your corrections. End with the heading Doubts and list each rule
+        that a person must confirm.
+      context: {specs: "{{ steps.specs.outputs.items }}"}
+      repository: *repo
+      output_schema:
+        type: object
+        properties:
+          text: {type: string, minLength: 200}
+        required: [text]
+        additionalProperties: false
+  - id: post
+    title: Post the specs
+    action: comment
+    inputs: {target: run, body: "{{ steps.check.outputs.result.text }}"}
+  - id: person
+    title: A person makes sure that the specs are correct
+    gate: {decisions: [approve, reject], expiry: 12h, approvers: ["role:owner"]}
+  - id: save
+    title: Save the specs in the repository
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        Save the approved specs in the context as one Markdown file for each module, such as
+        specs/loans.md. Do not change the text of a requirement. Do not change other files.
+      tools: [push]
+      context: {specs: "{{ steps.check.outputs.result.text }}"}
+      repository: *repo
+      output_schema:
+        type: object
+        properties:
+          body: {type: string, minLength: 40}
+        required: [body]
+        additionalProperties: false
+  - id: publish
+    title: Open the pull request
+    action: change.publish
+    inputs:
+      change: "{{ steps.save.outputs.change }}"
+      title: "Add the recovered specs"
+      body: "{{ steps.save.outputs.result.body }}"

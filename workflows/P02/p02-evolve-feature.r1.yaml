@@ -1,0 +1,55 @@
+api_version: workflow/v2
+title: "P02 A changed spec to a pull request"
+connections: [repository]
+triggered_by: repository
+inputs:
+  type: object
+  required: [spec]
+  properties:
+    spec: {type: string, description: "The changed spec file, such as specs/loans.md"}
+steps:
+  - id: plan
+    title: Write the technical plan
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        Compare the spec file in the context with the code in src/ and client/. Write a
+        Markdown plan for each requirement that the code does not follow yet: the files, the
+        change and the tests.
+      context: {spec: "{{ workflow.inputs.spec }}"}
+      repository: &repo {owner: "{{ trigger.entity.repository_owner }}", repo: "{{ trigger.entity.repository_name }}"}
+      output_schema:
+        type: object
+        properties:
+          plan: {type: string, minLength: 100}
+        required: [plan]
+        additionalProperties: false
+  - id: code
+    title: Write the tests and the change
+    action: prompt
+    sandbox: {timeout: 10m}
+    inputs:
+      instructions: >-
+        Follow the plan in the context. First add the tests in test/AllTests.java, with the
+        ID of the requirement in each name. Then change the code. Run ./test.sh if Java is
+        available or if you can install it. Do not change specs/. Return a title, and a
+        Markdown description with the plan, the changes and the test result. Say clearly if
+        the tests did not run.
+      tools: [push]
+      context: {plan: "{{ steps.plan.outputs.result.plan }}"}
+      repository: *repo
+      output_schema:
+        type: object
+        properties:
+          title: {type: string, minLength: 10}
+          body: {type: string, minLength: 60}
+        required: [title, body]
+        additionalProperties: false
+  - id: publish
+    title: Open the pull request
+    action: change.publish
+    inputs:
+      change: "{{ steps.code.outputs.change }}"
+      title: "{{ steps.code.outputs.result.title }}"
+      body: "{{ steps.code.outputs.result.body }}"
