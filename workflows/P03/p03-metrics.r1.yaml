@@ -1,0 +1,71 @@
+api_version: workflow/v2
+title: "P03 Improve the metrics of several repositories"
+connections: [repository]
+triggers:
+  - {id: weekly, source: schedule, every: weekly, days: [monday], at: "05:00"}
+chain: {max_runs: 10}
+steps:
+  - id: list
+    title: Read the list of repositories
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Return the list of repositories in metrics-repos.json without changes."
+      repository: {owner: "{{ trigger.entity.repository_owner }}", repo: "{{ trigger.entity.repository_name }}"}
+      output_schema:
+        type: object
+        properties:
+          repositories:
+            type: array
+            minItems: 1
+            maxItems: 9
+            items:
+              type: object
+              properties:
+                owner: {type: string, minLength: 2}
+                repo: {type: string, minLength: 2}
+              required: [owner, repo]
+              additionalProperties: false
+        required: [repositories]
+        additionalProperties: false
+  - id: improve
+    title: Improve each repository
+    workflow: p03-metrics-repo
+    for_each: {items: steps.list.outputs.result.repositories, as: target, parallel: 4}
+    entity:
+      repository: {owner: "{{ target.owner }}", repo: "{{ target.repo }}"}
+  - id: report
+    title: Write the ticket
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        The two lists in the context have the same order. Return one item for each result
+        with useful equal to true, and no item for the others. The fingerprint is the word
+        metrics, a hyphen and the name of the repository. The body is Markdown with the
+        metric, the incident, the reason and the link to the pull request.
+      context:
+        repositories: "{{ steps.list.outputs.result.repositories }}"
+        results: "{{ steps.improve.outputs.items }}"
+      output_schema:
+        type: object
+        properties:
+          items:
+            type: array
+            maxItems: 9
+            items:
+              type: object
+              properties:
+                fingerprint: {type: string, minLength: 9}
+                title: {type: string, minLength: 10, maxLength: 120}
+                body: {type: string, minLength: 60}
+              required: [fingerprint, title, body]
+              additionalProperties: false
+        required: [items]
+        additionalProperties: false
+  - id: tickets
+    title: Create the tickets
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: linear, team: DGT, site: 8e8708d5-0d60-4e05-9731-586d98226168}
+      items: "{{ steps.report.outputs.result.items }}"

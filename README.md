@@ -9,7 +9,7 @@ Last update: December 22, 2026. See `FINDINGS.md` for the results.
 | # | Workflow | Spec | Wave | Expected | Result | Last run | Gaps |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Modernize an application, page by page | [P01](prospects/P01.md) | 2 | With the publish flag | Not run | | |
-| 2 | Recover specs from an old Java application, then evolve a feature | [P02](prospects/P02.md) | 2 | With the publish flag | Not run | | |
+| 2 | Recover specs from an old Java application, then evolve a feature | [P02](prospects/P02.md) | 2 | With the publish flag | Pass with a workaround | [log](runs/02.md) | 18 |
 | 3 | Ticket to pull request, in separate stages | [P03](prospects/P03.md) | 2 | With the publish flag | Pass with a workaround | [log](runs/03.md) | 15 |
 | 4 | Application maintenance | [P04](prospects/P04.md) | 2 | With the publish flag | Pass in part | [log](runs/04.md) |  |
 | 5 | Any team member delivers a ticket | [P05](prospects/P05.md) | 2 | With the publish flag | Pass in part | [log](runs/05.md) | 10 |
@@ -21,7 +21,7 @@ Last update: December 22, 2026. See `FINDINGS.md` for the results.
 | 11 | One feature as stacked changes | [P11](prospects/P11.md) | 3 | Blocked | Not run | | |
 | 12 | Fix security advisories in every supported version | [P12](prospects/P12.md) | 3 | Blocked | Not run | | |
 | 13 | The advisory pipeline that the customer runs today | [P12](prospects/P12.md) | 3 | Blocked | Not run | | |
-| 14 | Patch the whole fleet at once | [P13](prospects/P13.md) | 2 | With the publish flag | Not run | | |
+| 14 | Patch the whole fleet at once | [P13](prospects/P13.md) | 2 | With the publish flag | Pass with a workaround | [log](runs/14.md) | 2 |
 | 15 | Analyze nightly upgrade tests | [P03](prospects/P03.md) | 3 | In part | Not run | | |
 | 16 | Daily advisories to tickets | [P14](prospects/P14.md) | 1 | Today | Pass | | |
 | 17 | CVE scan to an approved fix | [P15](prospects/P15.md) | 2 | With the publish flag | Pass | [log](runs/17.md) |  |

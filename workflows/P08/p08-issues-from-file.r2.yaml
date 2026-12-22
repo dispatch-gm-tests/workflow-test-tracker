@@ -1,0 +1,57 @@
+api_version: workflow/v2
+title: "P08 A new task file creates issues"
+connections: [repository]
+triggered_by: repository
+triggers:
+  - id: merged
+    source: github
+    events: [pull_request]
+    if:
+      and:
+        - equals: {left: trigger.payload.action, right: closed}
+        - equals: {left: trigger.payload.pull_request.merged, right: true}
+        - equals: {left: trigger.entity.repository_name, right: p08-agency-chain}
+steps:
+  - id: read
+    title: Read the new task files
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        A pull request was merged into the default branch. The context has its merge commit.
+        Find the Markdown files that this commit adds in tasks/, with git diff between its
+        first parent and the commit. Return one item for each task in these files. The
+        fingerprint is the file name without .md, a hyphen and the number of the task. The
+        body is Markdown with the task and the file name. If the commit adds no file in
+        tasks/, return an empty list. In note, write the files that you found, the number of
+        tasks and each problem with git.
+      context:
+        merge_commit: "{{ trigger.payload.pull_request.merge_commit_sha }}"
+      repository: {owner: "{{ trigger.entity.repository_owner }}", repo: "{{ trigger.entity.repository_name }}"}
+      output_schema:
+        type: object
+        properties:
+          note: {type: string, minLength: 20}
+          items:
+            type: array
+            maxItems: 20
+            items:
+              type: object
+              properties:
+                fingerprint: {type: string, minLength: 3}
+                title: {type: string, minLength: 5, maxLength: 120}
+                body: {type: string, minLength: 20}
+              required: [fingerprint, title, body]
+              additionalProperties: false
+        required: [note, items]
+        additionalProperties: false
+  - id: post
+    title: Post what the agent found
+    action: comment
+    inputs: {target: run, body: "{{ steps.read.outputs.result.note }}"}
+  - id: issues
+    title: Create the issues
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items: "{{ steps.read.outputs.result.items }}"
