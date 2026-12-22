@@ -7,7 +7,7 @@ Each file tests one rule of the engine. The workflows run on the `rule-tests` re
 | R01 | `rt-01-order.yaml` | Steps run in order, and each step has a fresh context | The report says UNKNOWN for the code word | Pass on December 22, 2026. See `../runs/R01.md`. |
 | R02 | `rt-02-branch.yaml` | A result selects the path | One issue for each path | Pass for the two paths on December 22, 2026 |
 | R03 | `rt-03-join.yaml` | Two branches join again | Fails: a step reads a step that did not run | Fails as expected on December 22, 2026 |
-| R04 | `rt-04-gate.yaml` | Approve, reject, revise two times, and expire | Each answer does what its name says | Pass for approve, reject and revise on December 22, 2026. Expiry: waits for the end of the hour. |
+| R04 | `rt-04-gate.yaml` | Approve, reject, revise two times, and expire | Each answer does what its name says | Pass on December 22, 2026 for approve, reject, revise and expire. An expired run has the reason `cancel_user`. |
 | R05 | `rt-05-approvers.yaml` | Only a named person or team can approve | Dispatch refuses the other person | Pass on December 22, 2026: Dispatch refused the other person |
 | R06 | `rt-06-for-each.yaml` | Repeat over 6 items, over 1 item, and over an empty list | The report has the same order as the list | Pass on December 22, 2026 for 6 items, 1 item and an empty list |
 | R07 | `rt-07-call-child.yaml`, `rt-07-call-parent.yaml` | One workflow runs another on two repositories and reads the answers | One report with two lines | Not run. The parent waits for activation. |

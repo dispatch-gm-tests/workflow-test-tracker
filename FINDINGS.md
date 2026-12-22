@@ -4,7 +4,7 @@ State on December 22, 2026, on staging. Each gap has an issue in this repository
 
 ## Result so far
 
-Of the 16 rule tests that can run today, 12 pass. R03 and R11 fail as expected, because the rule does not exist. R07 waits for an activation. R14 waits for a webhook. The expiry part of R04 is still open. R17 waits for !4789.
+Of the 16 rule tests that can run today, 12 pass. R03 and R11 fail as expected, because the rule does not exist. R07 waits for an activation. R14 waits for a webhook. R17 waits for !4789.
 
 The most important result is R16: a custom workflow can write code and open a pull request.
 
@@ -33,6 +33,7 @@ The most important result is R16: a custom workflow can write code and open a pu
 | A Linear run cannot read a repository with `issue-destination`, and the error gives no cause | bug or missing configuration | R12c | Start from a GitHub issue. | [11](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/11) |
 | An agent writes the fingerprint, so a small change makes a duplicate ticket | missing feature | Workflow 22 | Give a strict rule and an example in the instructions. Revision 2 tests this. | [12](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/12) |
 | A run is `completed` when the agent returns only placeholder text | bug, seen one time | Workflow 22 | Set `minLength` for each text field in the output schema. Not tested. | [13](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/13) |
+| An expired gate has the end reason `cancel_user`, and the issue gets no comment | bug | R04, R05 | None found. | [14](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/14) |
 
 ## Other facts
 
