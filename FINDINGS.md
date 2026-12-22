@@ -8,6 +8,14 @@ Of the 16 rule tests that can run today, 12 pass. R03 and R11 fail as expected, 
 
 The most important result is R16: a custom workflow can write code and open a pull request.
 
+## Customer workflows
+
+| # | Workflow | Result |
+| --- | --- | --- |
+| 16 | Daily advisories to tickets | Pass: 4 tickets, no duplicate after three runs |
+| 19 | Accessibility on every front-end change | Pass: 4 of 4 problems, no false problem |
+| 22 | Find problems before they grow | Not passed yet: one duplicate ticket and one useless ticket |
+
 ## Gaps
 
 | Gap | Type | Found in | Workaround | Issue |
@@ -22,13 +30,16 @@ The most important result is R16: a custom workflow can write code and open a pu
 | `check_workflow` accepts a parent whose child is not active | bug | R07 | Activate the child first. This adds one more wait for an owner or an admin. | [8](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/8) |
 | The limit on manual starts is not in the tool description | unclear documentation | All rule tests | Start two runs, then wait 75 seconds. | [9](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/9) |
 | A workflow cannot push a correction to its open pull request | missing feature | Catalog, not tested in a run | A person corrects it, or starts again | [10](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/10) |
+| A Linear run cannot read a repository with `issue-destination`, and the error gives no cause | bug or missing configuration | R12c | Start from a GitHub issue. | [11](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/11) |
+| An agent writes the fingerprint, so a small change makes a duplicate ticket | missing feature | Workflow 22 | Give a strict rule and an example in the instructions. Revision 2 tests this. | [12](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/12) |
+| A run is `completed` when the agent returns only placeholder text | bug, seen one time | Workflow 22 | Set `minLength` for each text field in the output schema. Not tested. | [13](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/13) |
 
 ## Other facts
 
 - A gate with named approvers refuses the other persons with a clear message.
 - `create-or-update-issue` updates the same issue if the fingerprint is the same.
 - A repeat over an empty list does not fail the run.
-- The wave 1 workflows and the first wave 2 workflows (P07 child, P15, P03 stages) are created, but they did not run yet. They wait for activation.
+- Workflows 6, 20 and 23 and the first wave 2 workflows (P07 child, P15, P03 stages) are created. They wait for activation.
 - `p07-split` is written and valid, but not created. Its child must be active first.
 - The P03 stages have no gate. A person reviews the plan and sends `/plan` again with a remark. Each stage saves its text in Linear, because a later stage can read Linear but not the GitHub comments.
 - `p05-monitor-dependencies` is not created, because it is the same as the P14 workflow.

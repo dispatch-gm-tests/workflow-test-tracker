@@ -37,6 +37,6 @@ Each file tests one rule of the engine. The workflows run on the `rule-tests` re
 ## More questions for R12
 
 1. Can one Linear workflow start from a mention and also take a gate answer from a mention? No. `check_workflow` refuses it: "workflow: trigger[1] duplicates (source "linear", event "linear_issue_comment") already declared by an earlier trigger". See `../FINDINGS.md`.
-2. Can a Linear run read a repository with the binding `{"resolve": "issue-destination"}`? `create_workflow` accepts it. The run is not tested yet: `rt-12c-linear-repo` waits for activation.
+2. Can a Linear run read a repository with the binding `{"resolve": "issue-destination"}`? Not in this organization. `create_workflow` accepts it, but the run of `rt-12c-linear-repo` failed at the first step with no repository: "The run failed for an unrecognized reason." We do not know if a setting is missing.
 
 Customer workflows that need an approval start from a GitHub issue.

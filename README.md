@@ -23,13 +23,13 @@ Last update: December 22, 2026. Rule test R01 passed. No customer workflow ran y
 | 13 | The advisory pipeline that the customer runs today | [P12](prospects/P12.md) | 3 | Blocked | Not run | | |
 | 14 | Patch the whole fleet at once | [P13](prospects/P13.md) | 2 | With the publish flag | Not run | | |
 | 15 | Analyze nightly upgrade tests | [P03](prospects/P03.md) | 3 | In part | Not run | | |
-| 16 | Daily advisories to tickets | [P14](prospects/P14.md) | 1 | Today | Not run | | |
+| 16 | Daily advisories to tickets | [P14](prospects/P14.md) | 1 | Today | Pass | | |
 | 17 | CVE scan to an approved fix | [P15](prospects/P15.md) | 2 | With the publish flag | Not run | | |
 | 18 | Upgrades with human QA | [P16](prospects/P16.md) | 2 | With the publish flag | Not run | | |
-| 19 | Accessibility on every front-end change | [P17](prospects/P17.md) | 1 | Today | Not run | | |
+| 19 | Accessibility on every front-end change | [P17](prospects/P17.md) | 1 | Today | Pass | | |
 | 20 | Check anomalies | [P03](prospects/P03.md) | 1 | In part | Not run | | |
 | 21 | Improve how metrics are collected | [P03](prospects/P03.md) | 2 | With the publish flag | Not run | | |
-| 22 | Find problems before they grow | [P05](prospects/P05.md) | 1 | Today | Not run | | |
+| 22 | Find problems before they grow | [P05](prospects/P05.md) | 1 | Today | In progress | | |
 | 23 | Diagnose each alert before the page | [P18](prospects/P18.md) | 1 | Today | Not run | | |
 
 The expected results come from the Dispatch code on `main` at `18bc01c`. They are not test results.
