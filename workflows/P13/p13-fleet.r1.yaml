@@ -1,0 +1,63 @@
+api_version: workflow/v2
+title: "P13 Patch the whole fleet"
+connections: [repository]
+triggers:
+  - {id: daily, source: schedule, every: daily, at: "04:00"}
+chain: {max_runs: 10}
+steps:
+  - id: fleet
+    title: Read the list of sites
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Return the list of sites in fleet.json without changes."
+      repository: {owner: "{{ trigger.entity.repository_owner }}", repo: "{{ trigger.entity.repository_name }}"}
+      output_schema:
+        type: object
+        properties:
+          sites:
+            type: array
+            minItems: 1
+            maxItems: 9
+            items:
+              type: object
+              properties:
+                owner: {type: string, minLength: 2}
+                repo: {type: string, minLength: 2}
+              required: [owner, repo]
+              additionalProperties: false
+        required: [sites]
+        additionalProperties: false
+  - id: patch
+    title: Patch each site
+    workflow: p13-site
+    for_each: {items: steps.fleet.outputs.result.sites, as: site, parallel: 4}
+    entity:
+      repository: {owner: "{{ site.owner }}", repo: "{{ site.repo }}"}
+  - id: report
+    title: Write the summary
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        Write a Markdown table with one line for each site: repository, status, pull request
+        and summary. The two lists in the context have the same order. Write below the table
+        which pull requests a person must merge and which sites need work by hand.
+      context:
+        sites: "{{ steps.fleet.outputs.result.sites }}"
+        results: "{{ steps.patch.outputs.items }}"
+      output_schema:
+        type: object
+        properties:
+          report: {type: string, minLength: 100}
+        required: [report]
+        additionalProperties: false
+  - id: issue
+    title: Write one ticket for the fleet
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: linear, team: DGT, site: 8e8708d5-0d60-4e05-9731-586d98226168}
+      items:
+        - fingerprint: fleet-updates
+          title: "P13 Security updates of the fleet"
+          body: "{{ steps.report.outputs.result.report }}"

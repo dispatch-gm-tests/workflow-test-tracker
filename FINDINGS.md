@@ -13,10 +13,14 @@ The most important result is R16: a custom workflow can write code and open a pu
 | # | Workflow | Result |
 | --- | --- | --- |
 | 3 | Ticket to pull request, in separate stages | Pass with a workaround: the stages read the earlier text from Linear |
+| 4 | Application maintenance | Pass in part: the bug and the feature have a pull request, but one account gave the three approvals |
+| 5 | Any team member delivers a ticket | Pass in part: two tickets at the same time, but the refusal of another person is not tested |
 | 6 | One context from architecture to QA | Pass: only an API change needs the architect, and a rejection stops the run |
 | 7 | From discovery to one pull request for each card | Pass: 5 cards, one pull request for each new card, and no duplicate in revision 2 |
+| 8 | Agency production chain | Pass with a workaround: the instructions tell the agent to read the rules. The merge trigger does not start. |
 | 16 | Daily advisories to tickets | Pass: 4 tickets, no duplicate after three runs |
 | 17 | CVE scan to an approved fix | Pass: the scan made a pull request, and a second workflow reviewed it |
+| 18 | Upgrades with human QA | Pass: one round of QA changes in the same pull request |
 | 19 | Accessibility on every front-end change | Pass: 4 of 4 problems, no false problem |
 | 20 | Check anomalies | Pass: 6 of 6 decisions are correct |
 | 22 | Find problems before they grow | Pass with a workaround: strict fingerprint rule and minimum text lengths. Three runs made 3 tickets in total. |
@@ -42,14 +46,17 @@ The most important result is R16: a custom workflow can write code and open a pu
 | An expired gate has the end reason `cancel_user`, and the issue gets no comment | bug | R04, R05 | None found. | [14](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/14) |
 | The pull request URL in a comment has a backslash, so the link is dead | bug | Workflow 3 | None tested. | [15](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/15) |
 | The answers to a gate with approvers give wrong and unclear messages | bug | Workflow 6 | Connect the GitHub account first at `/account?provider=github`. | [16](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/16) |
+| A merge trigger is accepted but starts no run | bug or missing flag | Workflow 8 | Ask an operator for `workflows.custom_merge_trigger`, or start by hand. | [17](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/17) |
 
 ## Other facts
 
+- A revise restarts the run from the named step. The new code goes into the same pull request (workflow 18). All gates after that step open again.
+- Two runs at the same time start from the same `main`. Their pull requests can conflict (workflow 4).
 - The test tickets are in the Linear team DGT now. Before December 22, 2026 at 20:30 UTC they were in the team NLS. The old issue numbers in the run logs still open the correct issues.
 
 - A gate with named approvers refuses the other persons with a clear message.
 - `create-or-update-issue` updates the same issue if the fingerprint is the same.
 - A repeat over an empty list does not fail the run.
-- A trigger on pull requests runs on each repository of the organization. The P06, P15 and P17 reviews therefore comment on the pull requests of the other tests. Revision 2 of each has a condition on the repository name. It is not tested yet.
+- A trigger on pull requests runs on each repository of the organization. The P06, P15 and P17 reviews therefore comment on the pull requests of the other tests. Revision 2 of each has a condition on the repository name. It works: six new pull requests in other repositories got no review.
 - The P03 stages have no gate. A person reviews the plan and sends `/plan` again with a remark. Each stage saves its text in Linear, because a later stage can read Linear but not the GitHub comments.
 - `p05-monitor-dependencies` is not created, because it is the same as the P14 workflow.
