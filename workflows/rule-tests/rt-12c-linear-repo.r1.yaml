@@ -1,0 +1,29 @@
+api_version: workflow/v2
+title: "R12c Linear mention that reads a repository"
+connections: [tracker, repository]
+triggered_by: tracker
+triggers:
+  - id: mention
+    source: linear
+    events: [linear_issue_comment]
+    if:
+      contains: {in: trigger.payload.notification.comment.body, value: "rule test R12c"}
+steps:
+  - id: read
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Write one line with the title of README.md."
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      output_schema:
+        type: object
+        properties: {text: {type: string}}
+        required: [text]
+        additionalProperties: false
+  - id: post
+    action: comment
+    inputs:
+      target: run
+      body: "{{ steps.read.outputs.result.text }}"

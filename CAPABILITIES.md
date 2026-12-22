@@ -58,7 +58,7 @@ State of `main` at `18bc01c` on December 22, 2026. Compare it with `workflow_cat
 2. `equals` and `contains` fail on a step that did not run. Use `matches` for a step that is sometimes skipped.
 3. A template that reads a skipped step fails. Give each branch its own last step.
 4. A gate needs a trigger with `on_event: decide`.
-5. People answer a gate on GitHub with `plan approve`, `plan reject` or `plan revise`, then the reason.
+5. People answer a gate on GitHub with the app mention: `@upsun-dispatch-dev plan approve`, `plan reject` or `plan revise`, then the reason. Without the mention, Dispatch does not apply the answer.
 6. If two runs wait at a gate on the same issue, the answer must name the run. Use one issue for each test.
 7. A child must be active before you save the parent. `check_workflow` accepts the parent, but `create_workflow` refuses it: "rt-07-call-child has no active version. Activate it before another workflow calls it."
 8. A `for_each` over a call without `entity:` needs `parallel: 1`.
@@ -68,6 +68,9 @@ State of `main` at `18bc01c` on December 22, 2026. Compare it with `workflow_cat
 12. A new revision runs only after a new activation.
 13. The built-in workflows also react to the test repositories. Turn off automatic code review and Autofix there, or their comments and costs mix with the tests.
 14. A scheduled workflow can bind one repository only if the schedule is its one trigger. Start it by hand with `run_workflow` and no repository.
+15. A step that reads a repository needs a connection with the name `repository`. For a GitHub issue trigger, `triggered_by` must have the same name.
+16. `run_workflow` refuses a third start in one minute: "Too many start requests. Try again in a minute."
+17. One workflow cannot declare the same Linear event two times. A mention cannot start the run and also answer its gate.
 
 ## Sources in `../dispatch`
 

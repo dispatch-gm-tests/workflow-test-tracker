@@ -1,0 +1,22 @@
+api_version: workflow/v2
+title: "P14 Daily advisories to tickets"
+connections: [repository]
+triggers:
+  - {id: daily, source: schedule, every: daily, at: "06:00"}
+steps:
+  - id: scan
+    title: Scan the dependencies
+    action: cve-scan
+    inputs:
+      repository: "{{ trigger.entity.repository }}"
+  - id: group
+    title: Group the findings by package
+    action: cve-scan.issue-items
+    inputs:
+      scan: "{{ steps.scan.outputs }}"
+  - id: tickets
+    title: Create the tickets
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: linear, team: NLS, site: 8e8708d5-0d60-4e05-9731-586d98226168}
+      items: "{{ steps.group.outputs.items }}"

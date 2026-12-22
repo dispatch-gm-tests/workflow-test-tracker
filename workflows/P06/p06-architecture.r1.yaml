@@ -1,0 +1,41 @@
+api_version: workflow/v2
+title: "P06 Architecture document for a requirement"
+connections: [repository]
+triggered_by: repository
+triggers:
+  - id: requirement
+    source: github
+    events: [issues]
+    if:
+      and:
+        - equals: {left: trigger.payload.action, right: opened}
+        - contains: {in: trigger.payload.issue.title, value: "[REQ]"}
+steps:
+  - id: write
+    title: Write the architecture document
+    action: prompt
+    sandbox: {timeout: 10m}
+    inputs:
+      instructions: >-
+        Write a short architecture document in Markdown for the requirement in the
+        context. Read docs/architecture.md and each file in docs/compliance/. Name
+        the endpoints, the files to change and the tests. For each compliance rule
+        C1 to C5, write one line that says how the design obeys it.
+      context:
+        title: "{{ trigger.payload.issue.title }}"
+        requirement: "{{ trigger.payload.issue.body }}"
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      output_schema:
+        type: object
+        properties:
+          document: {type: string}
+        required: [document]
+        additionalProperties: false
+  - id: post
+    title: Post the document
+    action: comment
+    inputs:
+      target: run
+      body: "{{ steps.write.outputs.result.document }}"
