@@ -1,0 +1,67 @@
+api_version: workflow/v2
+title: "P17 Accessibility of a front-end change"
+connections: [repository]
+triggered_by: repository
+triggers:
+  - id: change
+    source: github
+    events: [pull_request]
+    if:
+      and:
+        - equals: {left: trigger.entity.repository_name, right: p17-accessibility}
+        - or:
+            - equals: {left: trigger.payload.action, right: opened}
+            - equals: {left: trigger.payload.action, right: synchronize}
+steps:
+  - id: files
+    title: Does the change have front-end files
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "List the changed files. Set frontend to true only if a changed file is in src/ or is index.html."
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      change:
+        number: "{{ trigger.payload.pull_request.number }}"
+        target_branch: "{{ trigger.payload.pull_request.base.ref }}"
+      output_schema:
+        type: object
+        properties:
+          frontend: {type: boolean}
+        required: [frontend]
+        additionalProperties: false
+  - id: audit
+    title: Audit the changed pages
+    if:
+      equals: {left: steps.files.outputs.result.frontend, right: true}
+    action: prompt
+    sandbox: {timeout: 10m}
+    inputs:
+      instructions: >-
+        Audit the accessibility of the pages that this pull request changes. Report
+        only problems that the change adds. If you can, install the dependencies,
+        start the app and run axe-core in a headless browser. If that does not work
+        after two attempts, read the code. For each problem give the file, the line,
+        the WCAG rule and a fix. Say at the end if a browser ran, or why not. If there
+        is no problem, write one short sentence. Write the report in Markdown.
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      change:
+        number: "{{ trigger.payload.pull_request.number }}"
+        target_branch: "{{ trigger.payload.pull_request.base.ref }}"
+      output_schema:
+        type: object
+        properties:
+          report: {type: string}
+        required: [report]
+        additionalProperties: false
+  - id: post
+    title: Post the report
+    if:
+      equals: {left: steps.files.outputs.result.frontend, right: true}
+    action: comment
+    inputs:
+      target: run
+      body: "{{ steps.audit.outputs.result.report }}"

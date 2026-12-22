@@ -1,0 +1,41 @@
+api_version: workflow/v2
+title: "P15 Review a security update"
+connections: [repository]
+triggered_by: repository
+triggers:
+  - id: change
+    source: github
+    events: [pull_request]
+    if:
+      and:
+        - equals: {left: trigger.payload.action, right: opened}
+        - equals: {left: trigger.entity.repository_name, right: p15-cve-to-fix}
+steps:
+  - id: review
+    title: Review the change
+    action: prompt
+    sandbox: {timeout: 10m}
+    inputs:
+      instructions: >-
+        Review this dependency update. Run npm ci with --ignore-scripts, then npm test.
+        Read the code that uses each updated package. Write a Markdown report that
+        starts with the heading Review. Say if the update is safe to merge, and name
+        each problem with the file and the line.
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      change:
+        number: "{{ trigger.payload.pull_request.number }}"
+        target_branch: "{{ trigger.payload.pull_request.base.ref }}"
+      output_schema:
+        type: object
+        properties:
+          report: {type: string}
+        required: [report]
+        additionalProperties: false
+  - id: post
+    title: Post the review
+    action: comment
+    inputs:
+      target: run
+      body: "{{ steps.review.outputs.result.report }}"

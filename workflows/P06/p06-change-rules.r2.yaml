@@ -1,0 +1,80 @@
+api_version: workflow/v2
+title: "P06 Architect approval for an API change, then QA"
+connections: [repository]
+triggered_by: repository
+triggers:
+  - id: change
+    source: github
+    events: [pull_request]
+    if:
+      and:
+        - equals: {left: trigger.payload.action, right: opened}
+        - equals: {left: trigger.entity.repository_name, right: p06-architecture-rules}
+  - id: answer
+    source: github
+    events: [pr_comment]
+    on_event: decide
+steps:
+  - id: classify
+    title: Does the change add an API
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Set adds_api to true only if the change adds or changes an HTTP endpoint. Give the reason and the endpoints in one Markdown paragraph. Start the paragraph with: Architect approval is necessary."
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      change:
+        number: "{{ trigger.payload.pull_request.number }}"
+        target_branch: "{{ trigger.payload.pull_request.base.ref }}"
+      output_schema:
+        type: object
+        properties:
+          adds_api: {type: boolean}
+          reason: {type: string}
+        required: [adds_api, reason]
+        additionalProperties: false
+  - id: ask
+    title: Ask the architect
+    if:
+      equals: {left: steps.classify.outputs.result.adds_api, right: true}
+    action: comment
+    inputs:
+      target: run
+      body: "{{ steps.classify.outputs.result.reason }}"
+  - id: architect
+    title: Approve the API change
+    if:
+      equals: {left: steps.classify.outputs.result.adds_api, right: true}
+    gate:
+      decisions: [approve, reject]
+      expiry: 2h
+      approvers: ["role:owner"]
+  - id: qa
+    title: QA with the compliance rules
+    action: prompt
+    sandbox: {timeout: 10m}
+    inputs:
+      instructions: >-
+        Review the change with docs/architecture.md and each file in
+        docs/compliance/. Write a Markdown report that starts with the heading QA
+        result. Name each compliance rule that the change breaks, with the file and
+        the line. If the change breaks no rule, write one short sentence.
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      change:
+        number: "{{ trigger.payload.pull_request.number }}"
+        target_branch: "{{ trigger.payload.pull_request.base.ref }}"
+      output_schema:
+        type: object
+        properties:
+          report: {type: string}
+        required: [report]
+        additionalProperties: false
+  - id: post
+    title: Post the QA result
+    action: comment
+    inputs:
+      target: run
+      body: "{{ steps.qa.outputs.result.report }}"

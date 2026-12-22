@@ -13,7 +13,7 @@ Last update: December 22, 2026. See `FINDINGS.md` for the results.
 | 3 | Ticket to pull request, in separate stages | [P03](prospects/P03.md) | 2 | With the publish flag | Pass with a workaround | [log](runs/03.md) | 15 |
 | 4 | Application maintenance | [P04](prospects/P04.md) | 2 | With the publish flag | Not run | | |
 | 5 | Any team member delivers a ticket | [P05](prospects/P05.md) | 2 | With the publish flag | Not run | | |
-| 6 | One context from architecture to QA | [P06](prospects/P06.md) | 1 | In part | In progress | [log](runs/06.md) |  |
+| 6 | One context from architecture to QA | [P06](prospects/P06.md) | 1 | In part | Pass | [log](runs/06.md) | 16 |
 | 7 | From discovery to one pull request for each card | [P07](prospects/P07.md) | 2 | With the publish flag | Not passed yet | [log](runs/07.md) |  |
 | 8 | Agency production chain | [P08](prospects/P08.md) | 2 | With the publish flag | Not run | | |
 | 9 | Fit into an existing CI and deploy | [P09](prospects/P09.md) | 3 | In part | Not run | | |
