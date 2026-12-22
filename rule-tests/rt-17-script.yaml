@@ -1,0 +1,23 @@
+# WAIT for merge request 4789 on staging and the flag workflows.custom_script.
+# The syntax comes from the description of the merge request. Compare it with workflow_catalog first.
+api_version: workflow/v2
+title: "R17 Run a script and branch on its result"
+connections: [repository]
+triggered_by: repository
+steps:
+  - id: todos
+    action: script
+    inputs:
+      run: |
+        grep -rn "TODO" --include=*.js . || true
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+  - id: found
+    if:
+      equals: {left: steps.todos.outputs.empty, right: false}
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - {fingerprint: rt-17, title: "R17 result: the script found lines", body: "The branch after the script ran."}

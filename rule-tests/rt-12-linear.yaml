@@ -1,0 +1,30 @@
+# Needs workflows.custom_linear_triggers and the Linear workspace in Dispatch.
+# Mention the Dispatch app in a comment that contains: rule test R12
+api_version: workflow/v2
+title: "R12 Start from a Linear mention"
+connections: [tracker]
+triggered_by: tracker
+triggers:
+  - id: mention
+    source: linear
+    events: [linear_issue_comment]
+    if:
+      contains: {in: trigger.payload.notification.comment.body, value: "rule test R12"}
+steps:
+  - id: read
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Write one line that repeats the issue identifier in the context."
+      context:
+        issue: "{{ trigger.payload.notification.issue.identifier }}"
+      output_schema:
+        type: object
+        properties: {text: {type: string}}
+        required: [text]
+        additionalProperties: false
+  - id: reply
+    action: comment
+    inputs:
+      target: run
+      body: "{{ steps.read.outputs.result.text }}"

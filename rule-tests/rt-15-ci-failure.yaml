@@ -1,0 +1,17 @@
+# Needs workflows.custom_ci_alert_triggers. Open a pull request with a failing check.
+api_version: workflow/v2
+title: "R15 Start from a failed CI check"
+connections: [repository]
+triggered_by: repository
+triggers:
+  - id: failed
+    source: github
+    events: [ci_failure]
+    if:
+      equals: {left: trigger.payload.check_suite.app.slug, right: github-actions}
+steps:
+  - id: note
+    action: comment
+    inputs:
+      target: run
+      body: "R15: this workflow started because a CI check failed."

@@ -1,0 +1,35 @@
+# Workaround for the missing loop: the agent repeats inside one step.
+# The step has a limit of 10 minutes. It cannot push its changes today.
+api_version: workflow/v2
+title: "R10 Loop inside one agent step"
+connections: [repository]
+triggered_by: repository
+steps:
+  - id: loop
+    action: prompt
+    sandbox: {timeout: 10m}
+    inputs:
+      instructions: >-
+        Run the tests in the folder broken-app with the command npm test. If a
+        test fails, fix the code in your working copy and run the tests again.
+        Do not change the tests. Stop when all tests pass, or after 5 attempts.
+        Return the number of attempts, the final result, and the diff.
+      repository:
+        owner: "{{ trigger.entity.repository_owner }}"
+        repo: "{{ trigger.entity.repository_name }}"
+      output_schema:
+        type: object
+        properties:
+          report: {type: string}
+          attempts: {type: integer}
+          passed: {type: boolean}
+        required: [report, attempts, passed]
+        additionalProperties: false
+  - id: report
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - fingerprint: rt-10
+          title: "R10 result"
+          body: "{{ steps.loop.outputs.result.report }}"

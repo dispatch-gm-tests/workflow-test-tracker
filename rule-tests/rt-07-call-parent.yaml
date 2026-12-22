@@ -1,0 +1,61 @@
+# Needs workflows.custom_calls, and rt-07-call-child active.
+api_version: workflow/v2
+title: "R07 Parent: call a child on several repositories"
+connections: [repository]
+triggered_by: repository
+chain: {max_runs: 5}
+steps:
+  - id: targets
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        Return this list of repositories without changes: owner dispatch-gm-tests
+        with repo rule-tests, and owner dispatch-gm-tests with repo
+        p13-fleet-a.
+      output_schema:
+        type: object
+        properties:
+          repositories:
+            type: array
+            items:
+              type: object
+              properties:
+                owner: {type: string}
+                repo: {type: string}
+              required: [owner, repo]
+              additionalProperties: false
+        required: [repositories]
+        additionalProperties: false
+  - id: children
+    workflow: rt-07-call-child
+    for_each:
+      items: steps.targets.outputs.result.repositories
+      as: target
+      parallel: 2
+    entity:
+      repository:
+        owner: "{{ target.owner }}"
+        repo: "{{ target.repo }}"
+    inputs:
+      question: "What does this repository contain?"
+  - id: collect
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Write one Markdown line for each answer in the context."
+      context:
+        answers: "{{ steps.children.outputs.items }}"
+      output_schema:
+        type: object
+        properties: {report: {type: string}}
+        required: [report]
+        additionalProperties: false
+  - id: report
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - fingerprint: rt-07
+          title: "R07 result"
+          body: "{{ steps.collect.outputs.result.report }}"

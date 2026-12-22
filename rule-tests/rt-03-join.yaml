@@ -1,0 +1,57 @@
+# Expected: the last step fails, because it reads a step that did not run.
+api_version: workflow/v2
+title: "R03 Join two branches"
+connections: [repository]
+triggered_by: repository
+inputs:
+  type: object
+  required: [path]
+  properties:
+    path: {type: string, description: "a or b"}
+steps:
+  - id: path_a
+    if:
+      equals: {left: workflow.inputs.path, right: a}
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Return the text: path A ran."
+      output_schema:
+        type: object
+        properties: {text: {type: string}}
+        required: [text]
+        additionalProperties: false
+  - id: path_b
+    if:
+      equals: {left: workflow.inputs.path, right: b}
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Return the text: path B ran."
+      output_schema:
+        type: object
+        properties: {text: {type: string}}
+        required: [text]
+        additionalProperties: false
+  - id: join
+    title: Read both branches
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Say which path ran, from the context."
+      context:
+        a: "{{ steps.path_a.outputs.result }}"
+        b: "{{ steps.path_b.outputs.result }}"
+      output_schema:
+        type: object
+        properties: {report: {type: string}}
+        required: [report]
+        additionalProperties: false
+  - id: report
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - fingerprint: rt-03
+          title: "R03 result"
+          body: "{{ steps.join.outputs.result.report }}"

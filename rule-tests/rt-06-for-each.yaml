@@ -1,0 +1,70 @@
+api_version: workflow/v2
+title: "R06 Repeat over a list, then collect"
+connections: [repository]
+triggered_by: repository
+inputs:
+  type: object
+  required: [animals]
+  properties:
+    animals: {type: string, description: "Names with commas. Use the word none for an empty list."}
+steps:
+  - id: list
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        Split the names in the context into a list, in the same order. If the
+        text is the word none, return an empty list.
+      context:
+        names: "{{ workflow.inputs.animals }}"
+      output_schema:
+        type: object
+        properties:
+          items:
+            type: array
+            items:
+              type: object
+              properties: {name: {type: string}}
+              required: [name]
+              additionalProperties: false
+        required: [items]
+        additionalProperties: false
+  - id: each
+    title: One run of this step for each item
+    for_each:
+      items: steps.list.outputs.result.items
+      as: context
+      parallel: 4
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: "Write one fact about the animal in the context."
+      output_schema:
+        type: object
+        properties:
+          name: {type: string}
+          fact: {type: string}
+        required: [name, fact]
+        additionalProperties: false
+  - id: collect
+    action: prompt
+    sandbox: {timeout: 5m}
+    inputs:
+      instructions: >-
+        Write a numbered Markdown list with each name and fact, in the order of
+        the context. End with the line: Count, then the number of items.
+      context:
+        results: "{{ steps.each.outputs.items }}"
+      output_schema:
+        type: object
+        properties: {report: {type: string}}
+        required: [report]
+        additionalProperties: false
+  - id: report
+    action: create-or-update-issue
+    inputs:
+      destination: {tracker: github}
+      items:
+        - fingerprint: rt-06
+          title: "R06 result"
+          body: "{{ steps.collect.outputs.result.report }}"
