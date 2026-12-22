@@ -10,14 +10,14 @@ Each file tests one rule of the engine. The workflows run on the `rule-tests` re
 | R04 | `rt-04-gate.yaml` | Approve, reject, revise two times, and expire | Each answer does what its name says | Pass on December 22, 2026 for approve, reject, revise and expire. An expired run has the reason `cancel_user`. |
 | R05 | `rt-05-approvers.yaml` | Only a named person or team can approve | Dispatch refuses the other person | Pass on December 22, 2026: Dispatch refused the other person |
 | R06 | `rt-06-for-each.yaml` | Repeat over 6 items, over 1 item, and over an empty list | The report has the same order as the list | Pass on December 22, 2026 for 6 items, 1 item and an empty list |
-| R07 | `rt-07-call-child.yaml`, `rt-07-call-parent.yaml` | One workflow runs another on two repositories and reads the answers | One report with two lines | Not run. The parent waits for activation. |
+| R07 | `rt-07-call-child.yaml`, `rt-07-call-parent.yaml` | One workflow runs another on two repositories and reads the answers | One report with two lines | Pass on December 22, 2026 |
 | R08 | `rt-08-wait.yaml` | Wait for a fixed time | 10 minutes between the two issues | Pass on December 22, 2026: 10 minutes and 1 second |
 | R09 | `rt-09-unrolled-loop.yaml` | Workaround: a loop written out as three passes | Passes in pass 2 or 3 | Pass in pass 3 on December 22, 2026 |
 | R10 | `rt-10-loop-in-step.yaml` | Workaround: the agent repeats inside one step | The tests pass in 10 minutes or less | Pass on December 22, 2026: 2 test runs, less than 1 minute |
 | R11 | `rt-11-failed-step.yaml` | The run continues after a failed step | Fails: the run stops | Fails as expected on December 22, 2026 |
 | R12 | `rt-12-linear.yaml` | A Linear mention starts a run, and the run replies | A comment on the Linear issue | Pass on December 22, 2026 |
 | R13 | `rt-13-schedule.yaml` | A schedule starts a run on one repository | One issue each hour. Deactivate it after the first one. | Pass on December 22, 2026. Deactivation requested. |
-| R14 | `rt-14-alert.yaml` | An alert webhook starts a run | One Linear issue | Not run. The webhook does not exist yet. |
+| R14 | `rt-14-alert.yaml` | An alert webhook starts a run | One Linear issue | Pass on December 22, 2026 |
 | R15 | `rt-15-ci-failure.yaml` | A failed CI check starts a run | A comment on the pull request | Pass on December 22, 2026. Deactivation requested. |
 | R16 | `rt-16-publish-change.yaml` | A workflow opens a pull request | A pull request. Needs the flag `workflows.custom_publish_change` | Pass on December 22, 2026 |
 | R17 | `rt-17-script.yaml` | A script gives a fixed result | Wait for !4789 | Waiting |

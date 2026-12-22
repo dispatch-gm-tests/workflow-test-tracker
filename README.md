@@ -2,7 +2,7 @@
 
 This repository tracks the tests of customer workflows on Dispatch staging. The names P01 to P18 are code names. The sample data is invented.
 
-Last update: December 22, 2026. Rule test R01 passed. No customer workflow ran yet.
+Last update: December 22, 2026. See `FINDINGS.md` for the results.
 
 ## Status
 
@@ -10,11 +10,11 @@ Last update: December 22, 2026. Rule test R01 passed. No customer workflow ran y
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | Modernize an application, page by page | [P01](prospects/P01.md) | 2 | With the publish flag | Not run | | |
 | 2 | Recover specs from an old Java application, then evolve a feature | [P02](prospects/P02.md) | 2 | With the publish flag | Not run | | |
-| 3 | Ticket to pull request, in separate stages | [P03](prospects/P03.md) | 2 | With the publish flag | Not run | | |
+| 3 | Ticket to pull request, in separate stages | [P03](prospects/P03.md) | 2 | With the publish flag | Pass with a workaround | [log](runs/03.md) | 15 |
 | 4 | Application maintenance | [P04](prospects/P04.md) | 2 | With the publish flag | Not run | | |
 | 5 | Any team member delivers a ticket | [P05](prospects/P05.md) | 2 | With the publish flag | Not run | | |
-| 6 | One context from architecture to QA | [P06](prospects/P06.md) | 1 | In part | Not run | | |
-| 7 | From discovery to one pull request for each card | [P07](prospects/P07.md) | 2 | With the publish flag | Not run | | |
+| 6 | One context from architecture to QA | [P06](prospects/P06.md) | 1 | In part | In progress | [log](runs/06.md) |  |
+| 7 | From discovery to one pull request for each card | [P07](prospects/P07.md) | 2 | With the publish flag | Not passed yet | [log](runs/07.md) |  |
 | 8 | Agency production chain | [P08](prospects/P08.md) | 2 | With the publish flag | Not run | | |
 | 9 | Fit into an existing CI and deploy | [P09](prospects/P09.md) | 3 | In part | Not run | | |
 | 10 | Prove a change on an environment with real data | [P10](prospects/P10.md) | 3 | Blocked | Not run | | |
@@ -24,13 +24,13 @@ Last update: December 22, 2026. Rule test R01 passed. No customer workflow ran y
 | 14 | Patch the whole fleet at once | [P13](prospects/P13.md) | 2 | With the publish flag | Not run | | |
 | 15 | Analyze nightly upgrade tests | [P03](prospects/P03.md) | 3 | In part | Not run | | |
 | 16 | Daily advisories to tickets | [P14](prospects/P14.md) | 1 | Today | Pass | | |
-| 17 | CVE scan to an approved fix | [P15](prospects/P15.md) | 2 | With the publish flag | Not run | | |
+| 17 | CVE scan to an approved fix | [P15](prospects/P15.md) | 2 | With the publish flag | Pass | [log](runs/17.md) |  |
 | 18 | Upgrades with human QA | [P16](prospects/P16.md) | 2 | With the publish flag | Not run | | |
 | 19 | Accessibility on every front-end change | [P17](prospects/P17.md) | 1 | Today | Pass | | |
-| 20 | Check anomalies | [P03](prospects/P03.md) | 1 | In part | Not run | | |
+| 20 | Check anomalies | [P03](prospects/P03.md) | 1 | In part | Pass | [log](runs/20.md) |  |
 | 21 | Improve how metrics are collected | [P03](prospects/P03.md) | 2 | With the publish flag | Not run | | |
 | 22 | Find problems before they grow | [P05](prospects/P05.md) | 1 | Today | In progress | | |
-| 23 | Diagnose each alert before the page | [P18](prospects/P18.md) | 1 | Today | Not run | | |
+| 23 | Diagnose each alert before the page | [P18](prospects/P18.md) | 1 | Today | Pass | [log](runs/23.md) |  |
 
 The expected results come from the Dispatch code on `main` at `18bc01c`. They are not test results.
 
