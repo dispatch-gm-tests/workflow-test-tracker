@@ -19,7 +19,7 @@ The most important result is R16: a custom workflow can write code and open a pu
 | 5 | Any team member delivers a ticket | Pass in part: two tickets at the same time, but the refusal of another person is not tested |
 | 6 | One context from architecture to QA | Pass: only an API change needs the architect, and a rejection stops the run |
 | 7 | From discovery to one pull request for each card | Pass: 5 cards, one pull request for each new card, and no duplicate in revision 2 |
-| 8 | Agency production chain | Pass with a workaround: the instructions tell the agent to read the rules. The merge trigger does not start. |
+| 8 | Agency production chain | Pass with a workaround: the instructions tell the agent to read the rules. The merge trigger works with its flag on. |
 | 14 | Patch the whole fleet at once | Pass with a workaround: a site that breaks returns the status `blocked` and does not fail |
 | 16 | Daily advisories to tickets | Pass: 4 tickets, no duplicate after three runs |
 | 17 | CVE scan to an approved fix | Pass: the scan made a pull request, and a second workflow reviewed it |
@@ -49,8 +49,9 @@ The most important result is R16: a custom workflow can write code and open a pu
 | An expired gate has the end reason `cancel_user`, and the issue gets no comment | bug | R04, R05 | None found. | [14](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/14) |
 | The pull request URL in a comment has a backslash, so the link is dead | bug | Workflow 3 | None tested. | [15](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/15) |
 | The answers to a gate with approvers give wrong and unclear messages | bug | Workflow 6 | Connect the GitHub account first at `/account?provider=github`. | [16](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/16) |
-| A merge trigger is accepted but starts no run | cause not known | Workflow 8 | None found. The flag `workflows.custom_merge_trigger` is on, and there is still no result. Revision 2 of the workflow makes the cause visible. | [17](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/17) |
+| With the flag off, a merge trigger is accepted but starts no run. With the flag on, it works, but the step cannot see what the merge added. | missing flag notice, and no history in the clone | Workflow 8 | Ask an operator for `workflows.custom_merge_trigger`. Give the file name in the merge message. | [17](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/17) |
 | The sandbox has no JDK, and the agent cannot install one | missing feature | Workflow 2 | Let CI run the tests. | [18](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/18) |
+| `check_workflow` accepts a child output that is not a string | bug | Workflow 21 | Use a string with the values `true` and `false`. | [19](https://github.com/dispatch-gm-tests/workflow-test-tracker/issues/19) |
 
 ## Other facts
 
